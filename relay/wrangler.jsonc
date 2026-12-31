@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "room-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Nothing is kept. "npx wrangler tail" shows live who connects and disconnects.
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "CHANNELS", "class_name": "Channel" }] },
+  // The Workers Free plan allows only this kind of class. Its storage is not used.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Channel"] }],
+  // Connections per IP address and minute
+  "ratelimits": [{ "name": "CONNECTIONS", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }]
+}
