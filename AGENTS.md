@@ -7,7 +7,7 @@ This project makes a clean, editable 3D model of a real room from a phone scan, 
 | The user wants | Follow |
 |---|---|
 | "Set everything up" | "Setup" in `skills/room-from-glb/SKILL.md`, then ask for the scan |
-| A clean room from a scan file, a plan, measurements, changes by words | `skills/room-from-glb/SKILL.md` |
+| A clean room from a scan file, a plan as PDF, measurements, changes by words | `skills/room-from-glb/SKILL.md` |
 | To see a model, look around in it, a picture of a view | `skills/room-viewer/SKILL.md` |
 | A photorealistic picture of a view | `skills/room-photoreal/SKILL.md`, ChatGPT and Codex only |
 
@@ -25,7 +25,7 @@ If HOME has models already, this computer was set up before: help with what the 
 
 ## Update
 
-In a clone: `git pull --ff-only`. HOME stays as it is, and the viewer is written anew when it is opened. If git refuses because files were changed here, name them to the user and ask; never force it.
+In a clone: `git pull --ff-only`. HOME stays as it is, and the viewer is renewed when it is opened the next time. If git refuses because files were changed here, name them to the user and ask; never force it.
 
 ## Changing the code
 

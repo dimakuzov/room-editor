@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Starts the 3D viewer and prints its address.   python3 open_viewer.py home [--stop] [--files-only] [--foreground]
+"""Starts the 3D viewer and prints its address.   python3 open_viewer.py home [--version V] [--stop] [--files-only] [--foreground]
 
-home: the folder with models/<name>/room.glb. First run write_page.py, write_scene.py, write_rooms.py and write_server.py with the same folder.
+home: the folder with models/<name>/room.glb. The viewer itself is written into home/viewer by write_page.py, write_scene.py, write_rooms.py and
+write_server.py. This program puts itself there too, so the next time home/viewer/open_viewer.py does all of it, as long as the version is the same.
+--version: the one that SKILL.md names. It is the checksum of this program, which has the checksums of all other files of the viewer in it.
 Large libraries are downloaded once into home/viewer/libraries and checked. The server runs on in the background, only for this computer, and
 ends by itself some hours after the last page was closed. --stop ends it now. --files-only: prepares everything and starts nothing.
 --foreground: the server runs in this process, for surroundings that end everything a command has started.
-Exit codes: 0 fine; 1 failed; 4 run it again outside of the sandbox; 5 a file of the viewer is missing or was changed, the output says what to run.
+Exit codes: 0 fine; 1 failed; 4 run it again outside of the sandbox; 5 another version, or a file of the viewer is missing or was changed;
+the output says what to run.
 """
 # Complete by itself: run it from anywhere, unchanged.
 import hashlib
@@ -62,12 +65,23 @@ def content(path):
         return b''
 
 
+def check_me(wanted):
+    """This program without changes of line ends, and its version. It must be the wanted one."""
+    me = content(os.path.abspath(__file__)).replace(b'\r\n', b'\n').rstrip(b'\n') + b'\n'
+    version = sha(me)[:12]
+    if wanted and version != wanted:
+        print('ANOTHER VERSION: %s is %s, the skill has %s. If this is the one in the folder of the user, run scripts/open_viewer.py of the skill.' % (os.path.abspath(__file__), version, wanted))
+        print('If it is that one already, it was changed on the way: write it again, exactly as it is.')
+        raise SystemExit(5)
+    return me, version
+
+
 def check_own(folder):
     """Every file must be exactly the one that belongs to this version."""
     bad = {f: script for f, (script, want) in OWN.items() if sha(content(os.path.join(folder, *f.split('/')))) != want}
     if bad:
         print('NOT COMPLETE: %s missing, of another version, or changed on the way.' % ', '.join(sorted(bad)))
-        print('Run again, exactly as they are, with the same folder: %s. Then this script.' % ', '.join(sorted(set(bad.values()))))
+        print('Run only these of the skill, exactly as they are, with the same folder: %s. Then this one again.' % ', '.join(sorted(set(bad.values()))))
         raise SystemExit(5)
 
 
@@ -180,7 +194,9 @@ def start(home, folder, version, port, foreground):
 
 
 def main():
-    places, options = [a for a in sys.argv[1:] if a[:2] != '--'], {a for a in sys.argv[1:] if a[:2] == '--'}
+    arguments = sys.argv[1:]
+    wanted = arguments.pop(arguments.index('--version') + 1) if '--version' in arguments[:-1] else None
+    places, options = [a for a in arguments if a[:2] != '--'], {a for a in arguments if a[:2] == '--'} - {'--version'}
     if len(places) != 1 or options - {'--stop', '--files-only', '--foreground'}:
         raise SystemExit(__doc__)
     home = os.path.abspath(places[0])
@@ -188,12 +204,19 @@ def main():
     if '--stop' in options:
         print('' if stop(home, folder) else 'No viewer is running for this folder.')
         return 0
+    me, version = check_me(wanted)
+    mine = os.path.join(folder, 'open_viewer.py')
+    if content(mine) != me:
+        os.makedirs(folder, exist_ok=True)
+        with open(mine + '.new', 'wb') as f:
+            f.write(me)
+        os.replace(mine + '.new', mine)
     check_own(folder)
+    print('Files: version %s, complete and unchanged' % version)
     if sandboxed() and '--files-only' not in options:
         print(SANDBOX)
         return 4
     libraries(folder)
-    version = sha(json.dumps(OWN, sort_keys=True).encode())[:12]
     with open(os.path.join(folder, 'viewer.json'), 'w', encoding='utf-8') as f:
         json.dump(dict(api=API, version=version, three=THREE), f)
     if '--files-only' in options:

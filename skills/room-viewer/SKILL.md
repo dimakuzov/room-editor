@@ -11,23 +11,20 @@ Do not make another viewer, and do not export anything for it. It needs Python 3
 
 ## Open it
 
-At the first time in a chat run these scripts from `scripts/`, in this order, each one unchanged and with the same folder. Each one is complete by itself and can be run from a temporary file; the user types nothing.
+The viewer stays in `HOME/viewer`. Every time, first run only this, and compare or read nothing yourself:
 
-1. `python3 write_page.py HOME`
-2. `python3 write_scene.py HOME`
-3. `python3 write_rooms.py HOME`
-4. `python3 write_server.py HOME`
-5. `python3 open_viewer.py HOME`
+`python3 HOME/viewer/open_viewer.py HOME --version d5cae6223996`
 
-The first four write the viewer into `HOME/viewer`. The last one checks that every file is complete, downloads the library three.js once (about 1 MB, it stays in `HOME/viewer/libraries`), starts the viewer and prints its address and one link per room. Before the very first time say in one sentence that this is downloaded and that a small program runs on in the background.
+- **Exit code 0**: it has checked its version and all its files, runs, and has printed its address and one link per room. You need no script of this skill.
+- **It is not there, or exit code 5**: it is missing, of another version, or damaged. Run `scripts/open_viewer.py` of this skill with the same arguments. It names those of `write_page.py`, `write_scene.py`, `write_rooms.py` and `write_server.py` that are needed: run only these, `python3 <script> HOME`, each one unchanged, also from a temporary file. Then the command above again.
+- **Exit code 4**: repeat it outside of your sandbox. In Codex and in the ChatGPT app on a Mac run it there from the first time on, with the approval of the user; then its pictures with Blender need no further approval.
+
+Before the very first time say in one sentence that the library three.js is downloaded once (about 1 MB) and that a small program runs on in the background. The user types nothing.
 
 Then open the link of the room: in the ChatGPT app and in Codex in the built-in browser, otherwise in the normal browser, on a Mac with `open`. Say in one line that it is open.
 
-- **In Codex and in the ChatGPT app on a Mac run `open_viewer.py` outside of your sandbox**, with the approval of the user. It ends with code 4 if it notices the sandbox. The viewer then starts Blender outside of it too, so pictures need no further approval.
-- Exit code 5: a file is missing or was changed while it was written. The output names the scripts to run again, exactly as they are.
-- "The viewer is running already" is fine. Later in the same chat only `open_viewer.py` is needed, for example when the page says that the viewer has ended.
-- If the viewer has ended although nobody stopped it, your surroundings end everything that a command has started. Then run `open_viewer.py HOME --foreground` as a command that keeps running in the background of your tool.
-- Otherwise it ends by itself 6 hours after the last page was closed, at the latest when the computer is switched off. `open_viewer.py HOME --stop` ends it at once.
+- If the viewer has ended although nobody stopped it, your surroundings end everything that a command has started. Then add `--foreground` to the command above and run it as one that keeps running in the background of your tool.
+- Otherwise it ends by itself 6 hours after the last page was closed, at the latest when the computer is switched off. The command above with `--stop` ends it at once.
 
 ## While it is open
 

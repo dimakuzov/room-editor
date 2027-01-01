@@ -8,7 +8,7 @@ Three skills, which work together:
 
 | Skill | What it does | Works with |
 |---|---|---|
-| `room-from-glb` | Scan to model: measures, draws, builds `room.glb` and `room.blend`, and makes all changes | every assistant that can run Python on your computer |
+| `room-from-glb` | Scan to model: measures, draws, builds `room.glb` and `room.blend`, makes all changes, and draws a plan with dimensions as PDF | every assistant that can run Python on your computer |
 | `room-viewer` | The 3D viewer in your browser: orbit, top, walk, lens and height, hide, select, save views, render | the same |
 | `room-photoreal` | A photorealistic picture of a view | ChatGPT and Codex only, they can generate images |
 
@@ -34,16 +34,16 @@ There is no server of ours, no account and no key.
 Everything stays in one folder on your computer. In a clone it is `data`, which git ignores:
 
     models/<room>/    room.json     the model: outline, openings, colors, every thing with its parts. This is what counts
-                      room.glb, room.blend, pictures/, renders/     made from it
+                      room.glb, room.blend, plan.pdf, pictures/, renders/     made from it
                       aligned.npz, measured.json    the measured scan
-    viewer/           the viewer, written anew when it is opened; libraries/ stays; state/ has selection and saved views; viewer.log
+    viewer/           the viewer; its files are written anew when there is another version; libraries/ stays; state/ has selection and saved views; viewer.log
     python/           numpy and Pillow
 
 The viewer can be reached only from this computer, and its page loads nothing from the internet. What you write in the chat, and the pictures and room data that the assistant looks at, go to the company of that assistant.
 
 ## What to expect
 
-A scan alone cannot tell a wall from a built-in wardrobe, and glass, mirrors and curtains confuse it. So the assistant shows you what it has found and asks. Scans of phones with LiDAR are usually right within 1 to 2 %; measure on site before you order or build. Furniture becomes simple shapes of the right size, not a copy of the original.
+A scan alone cannot tell a wall from a built-in wardrobe, and glass, mirrors and curtains confuse it. So the assistant shows you what it has found and asks. Scans of phones with LiDAR are usually right within 1 to 2 %; measure on site before you order or build. The plan says so as well: wall thickness and the way doors open are not in a scan. Furniture becomes simple shapes of the right size, not a copy of the original.
 
 ## Add-on
 
@@ -52,16 +52,17 @@ There is an optional iPhone app that scans a room and shows its model over the r
 ## For developers
 
     skills/           what an assistant reads and runs. The Python files in it are made, do not edit them
-    dev/roomlib.py, dev/scripts/, dev/viewer/     their sources
+    dev/roomlib.py, dev/planlib.py, dev/scripts/, dev/viewer/     their sources
     dev/make_scripts.py     makes them: every script gets what it needs, because an assistant runs each one alone from a temporary file
     dev/tests/        tests of the finished scripts
 
     python3 dev/make_scripts.py            # after every change; --check only compares
     python3 dev/tests/test_scripts.py      # needs numpy and Pillow; Blender for one test
+    python3 dev/tests/test_plan.py         # the PDF; pdftotext of poppler reads it back
     python3 dev/tests/test_viewer.py       # needs playwright with Chromium for the page, and Blender for the picture
     python3 dev/tests/test_blender_setup.py
 
-A script must stay below 20,000 bytes. The viewer is made of small files with one purpose each: `index.html`, `viewer.js` (lists, selection, views), `scene.js` (camera, light), `model.js` (the GLB), `server.py`, `rooms.py`, `render_view.py`. A skill that extends the viewer can carry its own copy of those that it changes. Raise `API` in `server.py` and `open_viewer.py` when page and server no longer fit an older counterpart.
+A script must stay below 20,000 bytes. The viewer is made of small files with one purpose each: `index.html`, `viewer.js` (lists, selection, views), `scene.js` (camera, light), `model.js` (the GLB), `server.py`, `rooms.py`, `render_view.py`. A skill that extends the viewer can carry its own copy of those that it changes. The version of the viewer is the checksum of `open_viewer.py`, which has the checksums of all its other files; `make_scripts.py` writes it into the `SKILL.md`, so that an assistant uses the viewer on the computer of the user as long as it is the same. Raise `API` in `server.py` and `open_viewer.py` when page and server no longer fit an older counterpart.
 
 ## License
 

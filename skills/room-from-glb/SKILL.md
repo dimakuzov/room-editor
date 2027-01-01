@@ -38,6 +38,13 @@ If you work on a computer that is not the one of the user, for example in a chat
 6. **Build**: `build.py WORK` writes `room.glb`, `build_blend.py WORK` writes `room.blend`. Name both files to the user and open the model in the 3D viewer: the skill `room-viewer` of this project.
 7. **Changes by words**: edit `room.json`, run `check.py`, look, run `build.py`. An open viewer shows the new model by itself after some seconds. Run `build_blend.py` when the changes of this request are done. Say what you changed and, if something does not fit, by how much. "This one" is what is selected in the viewer, see there.
 
+## Plan as PDF
+
+When the user wants a plan with dimensions, for example for a craftsman: `plan_floor.py WORK`, `plan_walls.py WORK`, `plan_list.py WORK`, `plan_pdf.py WORK`, in this order, all four again after a change of `room.json`. They write `WORK/plan.pdf` on A3 sheets to scale: the floor plan with chains of dimensions, area and a numbered list of the things, and sections with the elevations of all walls. Blender is not needed.
+
+- Names may be in any language of the user. The letters come from fonts of the computer. If `plan_pdf.py` prints `ATTENTION`, a name whose letters no font has appears with its id: tell the user which, or name a TrueType font with `--font file.ttf`.
+- Say that dimensions come from a phone scan, that walls are drawn 150 mm thick by convention, and that the way doors open was not measured. The sheets say so too.
+
 ## What a scan cannot tell
 
 Say this honestly instead of guessing:

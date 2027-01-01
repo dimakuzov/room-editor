@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Makes the scripts of the skills from their sources in dev/.   python3 dev/make_scripts.py [--check]
+"""Makes the scripts of the skills, and writes the version of the viewer into its SKILL.md, from their sources in dev/.   python3 dev/make_scripts.py [--check]
 
 An agent runs every script alone from a temporary file, so a script can import nothing of this project. Therefore each one gets a copy of
-exactly those parts of roomlib.py that it uses: functions, classes and constants, found by their names. The files of the viewer are embedded as text.
+exactly those parts of roomlib.py and planlib.py that it uses: functions, classes and constants, found by their names. The files of the viewer are embedded as text.
 Never edit skills/*/scripts/*.py by hand. --check changes nothing and ends with 1 when a script is not up to date.
 """
 import ast
@@ -14,7 +14,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIMIT = 20000           # bytes of a whole script, embedded text included: the agent has to write it out
 GLB, VIEWER = 'room-from-glb', 'room-viewer'
-SCRIPTS = {**{n: GLB for n in ('prepare', 'read_scan', 'draft_room', 'check', 'pictures', 'compare', 'build', 'build_blend', 'texture')}, 'open_viewer': VIEWER}
+SCRIPTS = {**{n: GLB for n in ('prepare', 'read_scan', 'draft_room', 'check', 'pictures', 'compare', 'build', 'build_blend', 'texture', 'plan_floor', 'plan_walls', 'plan_list', 'plan_pdf')}, 'open_viewer': VIEWER}
 WRITERS = {             # script: (the files of the viewer that it writes, what they are)
     'write_page': (('page/index.html', 'page/viewer.js'), 'the page'),
     'write_scene': (('page/scene.js', 'page/model.js'), 'the camera and the model on the page'),
@@ -45,15 +45,23 @@ def imported(node):
     return {a.asname or a.name: 'from %s import %s' % (node.module, a.name + (' as ' + a.asname if a.asname else '')) for a in node.names}
 
 
+LIBRARIES = ('roomlib', 'planlib')
+
+
 def library():
-    """roomlib.py as [(names, what it uses, text)] in its order, and its imports."""
-    text = read('roomlib.py')
-    lines, tree, parts, imports = text.split('\n'), ast.parse(text), [], {}
-    for n in tree.body:
-        if isinstance(n, (ast.Import, ast.ImportFrom)):
-            imports.update(imported(n))
-        elif defined(n):
-            parts.append((defined(n), names(n), '\n'.join(lines[n.lineno - 1:n.end_lineno])))
+    """roomlib.py and planlib.py as [(names, what it uses, text)] in their order, and their imports."""
+    parts, imports, every = [], {}, set()
+    for name in LIBRARIES:
+        text = read(name + '.py')
+        lines = text.split('\n')
+        body = ast.parse(text).body
+        every |= set().union(*(defined(n) for n in body))           # a library knows only itself and the ones before it
+        for n in body:
+            if isinstance(n, (ast.Import, ast.ImportFrom)):
+                if getattr(n, 'module', None) not in LIBRARIES:
+                    imports.update(imported(n))
+            elif defined(n):
+                parts.append((defined(n), names(n) & (every | set(imports)), '\n'.join(lines[n.lineno - 1:n.end_lineno])))
     return parts, imports
 
 
@@ -65,7 +73,7 @@ def script(name):
     own = set().union(*(defined(n) for n in tree.body))
     wanted, imports, drop = set(), {}, set()
     for n in tree.body:
-        if isinstance(n, ast.ImportFrom) and n.module == 'roomlib':
+        if isinstance(n, ast.ImportFrom) and n.module in LIBRARIES:
             wanted |= {a.name for a in n.names}
             drop |= set(range(n.lineno - 1, n.end_lineno))
         elif isinstance(n, (ast.Import, ast.ImportFrom)):
@@ -82,7 +90,7 @@ def script(name):
     missing = asked - set().union(set(), *(p[0] for p in used))
     clash = own & set().union(set(), *(p[0] for p in used))
     if missing or clash:
-        raise SystemExit('%s: not in roomlib.py: %s; defined twice: %s' % (name, sorted(missing), sorted(clash)))
+        raise SystemExit('%s: not in the libraries: %s; defined twice: %s' % (name, sorted(missing), sorted(clash)))
     for _, uses, _ in used:
         imports.update({k: known[k] for k in uses & set(known)})
     first = next(n for n in tree.body if isinstance(n, ast.Expr))          # the docstring
@@ -142,13 +150,20 @@ def made():
         out['skills/%s/scripts/%s.py' % (skill, name)] = text
     for name in WRITERS:
         out['skills/%s/scripts/%s.py' % (VIEWER, name)] = writer(name)
+    # SKILL.md is the only thing that an agent has to read to know whether the viewer on the computer of the user is this one.
+    opened, guide = 'skills/%s/scripts/open_viewer.py' % VIEWER, 'skills/%s/SKILL.md' % VIEWER
+    version = hashlib.sha256(out[opened].encode()).hexdigest()[:12]
+    out[guide], n = re.subn(r'--version [0-9a-f]{12}', '--version ' + version, read('..', *guide.split('/')))
+    if not n:
+        raise SystemExit('%s does not name the version of the viewer' % guide)
     return out
 
 
 def main():
     bad = []
     for path, text in made().items():
-        ast.parse(text)
+        if path.endswith('.py'):
+            ast.parse(text)
         full, size = os.path.join(HERE, '..', *path.split('/')), len(text.encode())
         try:
             with open(full, encoding='utf-8') as f:
