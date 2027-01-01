@@ -6,12 +6,22 @@
 
 Exit code 0: everything is there. 3: something is missing. 1: the installation failed.
 """
+# Complete by itself: run it from anywhere, unchanged.
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 
-import build
+
+def installed_blender():
+    """Path of Blender, or None."""
+    app = 'Blender.app/Contents/MacOS/Blender'
+    for p in (os.environ.get('BLENDER'), shutil.which('blender'), '/Applications/' + app, os.path.expanduser('~/Applications/' + app)):
+        if p and os.path.exists(p):
+            return p
+    return None
+
 
 NEEDED = 'import sys, numpy, PIL.Image; sys.exit(sys.version_info < (3, 9))'
 
@@ -50,7 +60,7 @@ def main():
         if error:
             raise SystemExit('FAILED: ' + error)
         ready = True
-    blender = build.installed_blender()
+    blender = installed_blender()
     print('numpy and Pillow: %s' % ('ready, run the scripts with  "%s"' % python if ready else 'MISSING, about 80 MB'))
     print('Blender: %s' % (blender or 'MISSING, only the .blend needs it'))
     sys.exit(0 if ready and blender else 3)

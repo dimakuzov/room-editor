@@ -3,7 +3,3 @@ __pycache__/
 *.pyc
 *.log
 /data/
-/dist/
-LocalRooms/
-/relay/node_modules/
-/relay/.wrangler/

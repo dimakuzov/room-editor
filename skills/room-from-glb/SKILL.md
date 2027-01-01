@@ -7,17 +7,36 @@ description: Turns a phone scan of a room (a GLB file, for example from Polycam,
 
 The scripts measure and build. You look at the pictures, decide what is what, and ask the user. The model lives in one file, `room.json`; GLB and .blend are always built from it, never edited by hand.
 
-`scripts/` is next to this file. Needs Python 3.9 or newer with numpy and Pillow. If they are missing on a computer of the user, `python3 scripts/prepare.py <folder>` puts them into that folder, after the user has agreed, and prints the Python to use below. Blender is needed only for the .blend.
+## The folder of the user
+
+Everything that is made stays in one folder on the computer of the user, called HOME here. In a clone of this project it is `data`. Otherwise take the folder that the user has for it already, or make `RoomEditor` in the folder in which you work, and say where it is.
+
+- `HOME/models/<short name>` is the work folder of one room, called WORK below: `room.json`, `room.glb`, `room.blend`, `pictures/`, the measured scan.
+- `HOME/python` has the two Python packages, `HOME/viewer` the 3D viewer.
+
+## The scripts
+
+They are in `scripts/` next to this file. Each one is complete by itself: run it unchanged, from wherever you have it, also from a temporary file. None needs another file of this skill, and none of them has to stay on the computer. The user never types anything in a terminal: you run every command.
+
+## Setup, once per computer
+
+1. `python3 scripts/prepare.py HOME/python --check`. Exit code 0: everything is there, say nothing and go on. On a Mac run `xcode-select -p` first: if it fails, `python3` only opens a dialog; run `xcode-select --install`, and the user presses Install in the window of macOS.
+2. Something is missing: say in one short list what, what it is for and how big it is, and ask once whether you may install it. Nothing is installed before the yes.
+   - **Blender**, the main tool: it makes the `.blend` of every room and exact pictures of it. On a Mac `bash scripts/install_blender.sh` downloads a long-term version from blender.org (several hundred MB), compares the checksum and copies it into Applications. On other systems the user gets it from https://www.blender.org/download. It must be 4.0 or newer. If it is in an unusual place, name it in the environment variable `BLENDER`.
+   - **numpy and Pillow** (about 80 MB), for measuring and for the pictures: the command of step 1 without `--check`. They go into `HOME/python` only.
+3. Use the Python that `prepare.py` prints for all scripts below.
+
+If you work on a computer that is not the one of the user, for example in a chat with code execution, skip Blender if it cannot be installed, give the user `room.glb`, and say that the `.blend` and the viewer need their computer.
 
 ## Steps
 
 1. **Ask** in one short message, unless already answered: what was scanned, in one or two sentences, and whether there are a few photos of the room. Go on without photos if there are none.
-2. **Measure**: `python3 scripts/measure.py scan.glb work`. Read everything it prints. `ATTENTION` lines are problems, `ASK` lines are questions for the user. If the height is impossible, the unit or the upright axis is wrong: `--scale 0.01`, `--up z`.
-3. **Look** at `work/pictures`: `top.png` and `plan.png` first, then `compare.png`, then every `wall_N.png`. The numbers at the grid are the coordinates of `room.json`, so doors, windows and things can be read off directly.
-4. **Fill in** `work/room.json`: correct the outline, add openings, colors, furniture and fixtures. Run `python3 scripts/check.py work` and look at the pictures again, until walls lie on the scan and there is no `WARNING` that you cannot explain.
+2. **Measure**: `read_scan.py scan.glb WORK`, then `draft_room.py WORK`. Read everything they print. `ATTENTION` lines are problems, `ASK` lines are questions for the user. If the height is impossible, the unit or the upright axis is wrong: `read_scan.py` with `--scale 0.01` or `--up z`.
+3. **Look**: `pictures.py WORK` and `compare.py WORK` draw into `WORK/pictures`. See `top.png` and `plan.png` first, then `compare.png`, then every `wall_N.png`. The numbers at the grid are the coordinates of `room.json`, so doors, windows and things can be read off directly.
+4. **Fill in** `WORK/room.json`: correct the outline, add openings, colors, furniture and fixtures. Run `check.py WORK`, draw again with `pictures.py` and `compare.py` and look, until walls lie on the scan and there is no `WARNING` that you cannot explain.
 5. **Confirm. Do not skip this.** Show the user `top.png` and `compare.png` and give a short list: size and height of the room, walls that you are not sure of, doors, windows, the things you have recognised, and what you have left out. Ask for corrections, above all to the `ASK` lines. Then correct and show again.
-6. **Build**: `python3 scripts/build.py work` writes `room.glb` and `room.blend`. Give the user the files.
-7. **Changes by words**: edit `room.json`, run `check.py`, look, build again. Say what you changed and, if something does not fit, by how much.
+6. **Build**: `build.py WORK` writes `room.glb`, `build_blend.py WORK` writes `room.blend`. Name both files to the user and open the model in the 3D viewer: the skill `room-viewer` of this project.
+7. **Changes by words**: edit `room.json`, run `check.py`, look, run `build.py`. An open viewer shows the new model by itself after some seconds. Run `build_blend.py` when the changes of this request are done. Say what you changed and, if something does not fit, by how much. "This one" is what is selected in the viewer, see there.
 
 ## What a scan cannot tell
 
@@ -64,16 +83,14 @@ Metres. `y` is up, the floor is 0, positions on the plan are `[x, z]`.
   - `"fixed": true` for what is installed permanently. It goes into its own group.
   - `"enabled": false` switches a thing off. It stays in `room.json` and as a hidden collection in the .blend, and is missing in the GLB. Use this instead of deleting when the user wants to compare.
   - `"product"`: the name of a real product, only if the user has named one. If you use its dimensions from memory, say that they are an estimate.
-- Build things so that they are easy to recognise: legs, seat, back, doors. 5 to 30 parts are usual. Measure them on `plan.png` and the wall pictures; the `thing` boxes that `measure.py` prints are only a first hint.
-- **texture** for a surface or a box: `{"image": "floor.png", "size": [1.2, 0.8]}`, a file next to `room.json` and the size in metres of one repetition. `scripts/texture.py` cuts a piece out of the scan. It is blurred, so a plain color is often better; a photo of the floor from the user is better too.
+- Build things so that they are easy to recognise: legs, seat, back, doors. 5 to 30 parts are usual. Measure them on `plan.png` and the wall pictures; the `thing` boxes that `draft_room.py` prints are only a first hint.
+- **texture** for a surface or a box: `{"image": "floor.png", "size": [1.2, 0.8]}`, a file next to `room.json` and the size in metres of one repetition. `texture.py` cuts a piece out of the scan; without arguments it prints how. It is blurred, so a plain color is often better; a photo of the floor from the user is better too.
 
 ## Blender
 
-**In Codex and in the ChatGPT app on a Mac, run `build.py`, the tests of this skill and every other command that starts Blender outside of your sandbox**, with the approval of the user, from the first time on. In the sandbox there is no graphics card and Blender crashes at the start. `build.py` notices the sandbox, writes only `room.glb`, says so and ends with code 4; then run it again with approval. `--no-blend` needs no approval: use it while you are still correcting, and build the .blend at the end.
+**In Codex and in the ChatGPT app on a Mac, run `build_blend.py` and every other command that starts Blender outside of your sandbox**, with the approval of the user, from the first time on. In the sandbox there is no graphics card and Blender crashes at the start, with a window of macOS. `build_blend.py` notices the sandbox, says so and ends with code 4; then run it again with approval. This is no fault of Blender: do not install it again. All other scripts need no approval.
 
-`build.py` uses the Python package `bpy` or an installed Blender. If neither is there, try `pip install bpy` once (about 350 MB, only for matching Python versions). Without internet that is not possible: give the user `room.glb`, which every 3D program opens, and say that the .blend can be made on their computer with `blender -b -P scripts/build_blend.py -- room.json room.blend`.
-
-In the .blend every thing is its own collection and can be switched on and off. The collections are Room, Doors and windows, Built in, Furniture.
+In the .blend every thing is its own collection and can be switched on and off. The collections are Room, Doors and windows, Built in, Furniture. Changes that somebody makes in the .blend do not come back into `room.json`, and the next build replaces the file: if the user has worked in it, keep that version under another name first.
 
 ## Rules
 

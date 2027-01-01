@@ -10,8 +10,8 @@ description: Turns a preview frame of a 3D room model into a photorealistic inte
 This is an illustration, not a measured render: proportions and details can drift. For an exact picture use the Blender render.
 
 ## Input
-- One frame of the model from the wanted viewpoint, without interface panels (the view saved by the 3D viewer, app photo, screenshot or Blender render). Required: ask for it if it is missing. In the folder of the project `bridge/service.sh viewer` prints the file of the last saved view and what is in it.
-- Names of the objects, from `objects.json` of the room or from the frame itself. If their places and sizes are known too, use them only to tell which thing in the frame is which.
+- One frame of the model from the wanted viewpoint, without interface panels (the view saved by the 3D viewer, a screenshot or a Blender render). Required: ask for it if it is missing. When the user has pressed Render in the 3D viewer, it is `HOME/viewer/state/request.png`, and `request.json` beside it says which room, when, and what is in the view; HOME is the folder with `models`, see the skill `room-viewer`.
+- Names of the objects, from `request.json`, from `room.json` of the room or from the frame itself. If their places and sizes are known too, use them only to tell which thing in the frame is which.
 - The time of day, if the user names one.
 - Optional photos of real items.
 
