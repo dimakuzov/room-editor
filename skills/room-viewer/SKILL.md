@@ -33,7 +33,7 @@ Before the very first time say in one sentence that three.js is downloaded once 
 - **In Codex and in the ChatGPT app on a Mac run `open_viewer.py` outside of your sandbox** from the first time on, with the approval of the user; then its pictures with Blender need no further approval. It ends with code 4 if it notices the sandbox.
 - Exit code 5: a file is missing or was changed while it was written. The output names the scripts to run again, exactly as they are.
 
-Then open the link of the room: in the ChatGPT app and in Codex in the built-in browser, otherwise in the normal browser, on a Mac with `open`. Say in one line that it is open.
+Then open the link of the room: if your app has a built-in browser (the ChatGPT app, Codex, the Claude desktop app), open it there, otherwise in the normal browser, on a Mac with `open`. Say in one line that it is open.
 
 - If the viewer has ended although nobody stopped it, your surroundings end everything that a command has started. Then run `open_viewer.py HOME --foreground` as a command that keeps running in the background of your tool.
 - Otherwise it ends by itself 6 hours after the last page was closed, at the latest when the computer is switched off. `open_viewer.py HOME --stop` ends it at once.
