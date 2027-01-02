@@ -1,10 +1,30 @@
 # Room Editor
 
-A clean, editable 3D model of your real room, which you change by words in a chat with your AI assistant.
+## Any space, editable by words. Free in ChatGPT and Claude.
 
-Scan the room with your phone, for example with the app Polycam, and export it as GLB. Give the file to your assistant. It makes a clean model with walls, doors, windows and every piece of furniture as its own item, asks you about everything that a scan cannot tell, and shows it in a 3D viewer in your browser. Then say what you want: "Replace the sofa with a smaller one in green", "Move this wall unit 30 centimetres to the left", "What would a light oak floor look like?"
+### Scan your space. Get a clean 3D model.
 
-Three skills, which work together, and one for Gaussian splats:
+Scan with your phone, for example with the app Polycam, or bring a GLB or a 3D Gaussian Splatting scan. A room, a studio, a shop, an office: walls, doors, windows and furniture become a clean model, and every thing is its own item. The assistant asks you about everything that a scan cannot tell.
+
+### Just say what you want.
+
+"Replace the sofa with a smaller one in green", "Move this wall unit 30 centimetres to the left", "What would a light oak floor look like?"
+
+The agent already knows what to do. It keeps your layout and real dimensions, adds details from your photos and does everything it can.
+
+### Right inside ChatGPT or Claude.
+
+Rotate, explore and change your space in a 3D viewer, in the built-in browser of the ChatGPT app, Codex or the Claude desktop app, or else in your normal browser. No extra accounts.
+
+### Your plans, renders and 3D files.
+
+A plan with dimensions as PDF, pictures of any view, `.blend` and `.glb`. The skills are free: use them with your own ChatGPT or Claude and use the files however you like.
+
+## Gaussian splats on Mac or AMD
+
+`model-from-splat` needs an NVIDIA graphics card (Windows or Linux). All other skills work without it. On a Mac or an AMD card, you can ask your agent to adapt the skill to your computer (not tested). Or [open an issue](https://github.com/dimakuzov/room-editor/issues) with your computer and graphics card, and I'll add support for your setup. Models made from splats open in Blender; the 3D viewer does not show them yet.
+
+## The skills
 
 | Skill | What it does | Works with |
 |---|---|---|
@@ -28,7 +48,7 @@ You type nothing in a terminal. The assistant asks before it installs something.
 - numpy and Pillow, two Python packages, in a folder of their own.
 - For the viewer the library three.js. The viewer downloads its public npm package once, in a fixed version, and compares the checksum. npm itself is not needed.
 
-`model-from-splat` needs more: Windows or Linux, an NVIDIA graphics card, and about 6 GB for PyTorch, gsplat and Open3D, which go into a folder of their own. Its models do not open in `room-viewer` yet, only in Blender.
+`model-from-splat` needs more: Windows or Linux, an NVIDIA graphics card, and about 6 GB for PyTorch, gsplat and Open3D, which go into a folder of their own.
 
 There is no server of ours, no account and no key.
 
