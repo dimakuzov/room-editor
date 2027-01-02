@@ -22,7 +22,7 @@ A plan with dimensions as PDF, pictures of any view, `.blend` and `.glb`. The sk
 
 ## Gaussian splats on Mac or AMD
 
-`model-from-splat` needs an NVIDIA graphics card (Windows or Linux). All other skills work without it. On a Mac or an AMD card, you can ask your agent to adapt the skill to your computer (not tested). Or [open an issue](https://github.com/dimakuzov/room-editor/issues) with your computer and graphics card, and I'll add support for your setup. Models made from splats open in Blender; the 3D viewer does not show them yet.
+`model-from-splat` needs an NVIDIA graphics card (Windows or Linux). All other skills work without it. On a Mac or an AMD card, you can ask your agent to adapt the skill to your computer (not tested). Or open an issue on GitHub with your computer and graphics card, and I'll add support for your setup. Models made from splats open in Blender; the 3D viewer does not show them yet.
 
 ## The skills
 
