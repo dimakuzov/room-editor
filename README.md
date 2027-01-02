@@ -25,7 +25,7 @@ You type nothing in a terminal. The assistant asks before it installs something.
 - A computer with Python 3.9 or newer. Developed for the Mac.
 - **Blender** 4.0 or newer, free, the main tool: it keeps every room as a `.blend` and makes exact pictures. The assistant installs it if you agree.
 - numpy and Pillow, two Python packages, in a folder of their own.
-- For the viewer the library three.js. It is downloaded once from a public package server, and its checksums are compared.
+- For the viewer the library three.js. The viewer downloads its public npm package once, in a fixed version, and compares the checksum. npm itself is not needed.
 
 There is no server of ours, no account and no key.
 
@@ -36,7 +36,7 @@ Everything stays in one folder on your computer. In a clone it is `data`, which 
     models/<room>/    room.json     the model: outline, openings, colors, every thing with its parts. This is what counts
                       room.glb, room.blend, plan.pdf, pictures/, renders/     made from it
                       aligned.npz, measured.json    the measured scan
-    viewer/           the viewer; its files are written anew when there is another version; libraries/ stays; state/ has selection and saved views; viewer.log
+    viewer/           the viewer, written anew every time it is opened; libraries/ stays; state/ has selection and saved views; viewer.log
     python/           numpy and Pillow
 
 The viewer can be reached only from this computer, and its page loads nothing from the internet. What you write in the chat, and the pictures and room data that the assistant looks at, go to the company of that assistant.
@@ -62,7 +62,7 @@ There is an optional iPhone app that scans a room and shows its model over the r
     python3 dev/tests/test_viewer.py       # needs playwright with Chromium for the page, and Blender for the picture
     python3 dev/tests/test_blender_setup.py
 
-A script must stay below 20,000 bytes. The viewer is made of small files with one purpose each: `index.html`, `viewer.js` (lists, selection, views), `scene.js` (camera, light), `model.js` (the GLB), `server.py`, `rooms.py`, `render_view.py`. A skill that extends the viewer can carry its own copy of those that it changes. The version of the viewer is the checksum of `open_viewer.py`, which has the checksums of all its other files; `make_scripts.py` writes it into the `SKILL.md`, so that an assistant uses the viewer on the computer of the user as long as it is the same. Raise `API` in `server.py` and `open_viewer.py` when page and server no longer fit an older counterpart.
+A script must stay below 20,000 bytes. The viewer is made of small files with one purpose each: `index.html`, `viewer.js` (lists, selection, views), `scene.js` (camera, light), `model.js` (the GLB), `server.py`, `rooms.py`, `render_view.py`. A skill that extends the viewer can carry its own copy of those that it changes. Raise `API` in `server.py` and `open_viewer.py` when page and server no longer fit an older counterpart.
 
 ## License
 

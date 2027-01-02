@@ -25,7 +25,7 @@ If HOME has models already, this computer was set up before: help with what the 
 
 ## Update
 
-In a clone: `git pull --ff-only`. HOME stays as it is, and the viewer is renewed when it is opened the next time. If git refuses because files were changed here, name them to the user and ask; never force it.
+In a clone: `git pull --ff-only`. HOME stays as it is, and the viewer is written anew when it is opened. If git refuses because files were changed here, name them to the user and ask; never force it.
 
 ## Changing the code
 

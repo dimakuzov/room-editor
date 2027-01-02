@@ -7,6 +7,15 @@ description: Turns a phone scan of a room (a GLB file, for example from Polycam,
 
 The scripts measure and build. You look at the pictures, decide what is what, and ask the user. The model lives in one file, `room.json`; GLB and .blend are always built from it, never edited by hand.
 
+## Requires
+
+- An assistant that can run Python on the computer of the user, and Python 3.9 or newer.
+- numpy and Pillow, public packages from PyPI. `prepare.py` installs them into a folder of their own.
+- Blender 4.0 or newer, free, from blender.org, for the `.blend`. On a Mac `install_blender.sh` installs it.
+- A scan of the room as GLB, for example from the app Polycam.
+
+Nothing is installed without the yes of the user, see "Setup".
+
 ## The folder of the user
 
 Everything that is made stays in one folder on the computer of the user, called HOME here. In a clone of this project it is `data`. Otherwise take the folder that the user has for it already, or make `RoomEditor` in the folder in which you work, and say where it is.

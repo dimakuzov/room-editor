@@ -7,24 +7,36 @@ description: Shows the 3D model of a room in an interactive viewer in the browse
 
 A page in the browser, served by a small program on the computer of the user, only for this computer. It shows every room in `HOME/models/<name>/room.glb`. HOME is the folder of the user, see the skill `room-from-glb`; in a clone of this project it is `data`. Nothing is edited in the page: changes are made in the chat and appear there by themselves.
 
-Do not make another viewer, and do not export anything for it. It needs Python 3.9 or newer, nothing else; Blender only for its pictures.
+Do not make another viewer, and do not export anything for it.
+
+## Requires
+
+- Python 3.9 or newer.
+- three.js 0.182.0, the public npm package `three`. `open_viewer.py` downloads it once from registry.npmjs.org (12 MB), compares its checksum and keeps the files that the viewer needs (1 MB) in `HOME/viewer/libraries`. npm and Node.js are not needed.
+- Blender 4.0 or newer, only for the button Render with "Blender". The skill `room-from-glb` installs it.
+- A browser on the computer of the user, and the internet the first time.
 
 ## Open it
 
-The viewer stays in `HOME/viewer`. Every time, first run only this, and compare or read nothing yourself:
+Every time you open the viewer, run these five scripts from `scripts/`, in this order, with the same folder. The first four write the viewer into `HOME/viewer`, the last one checks that every file is complete, gets three.js if it is missing, starts the viewer and prints its address and one link per room.
 
-`python3 HOME/viewer/open_viewer.py HOME --version d5cae6223996`
+1. `python3 write_page.py HOME`
+2. `python3 write_scene.py HOME`
+3. `python3 write_rooms.py HOME`
+4. `python3 write_server.py HOME`
+5. `python3 open_viewer.py HOME`
 
-- **Exit code 0**: it has checked its version and all its files, runs, and has printed its address and one link per room. You need no script of this skill.
-- **It is not there, or exit code 5**: it is missing, of another version, or damaged. Run `scripts/open_viewer.py` of this skill with the same arguments. It names those of `write_page.py`, `write_scene.py`, `write_rooms.py` and `write_server.py` that are needed: run only these, `python3 <script> HOME`, each one unchanged, also from a temporary file. Then the command above again.
-- **Exit code 4**: repeat it outside of your sandbox. In Codex and in the ChatGPT app on a Mac run it there from the first time on, with the approval of the user; then its pictures with Blender need no further approval.
+If the scripts are on the disk already, as in a clone of this project, only run them, all in one command, and do not read or copy them. Otherwise write each one unchanged to a temporary file. While the viewer runs, nothing has to be run again.
 
-Before the very first time say in one sentence that the library three.js is downloaded once (about 1 MB) and that a small program runs on in the background. The user types nothing.
+Before the very first time say in one sentence that three.js is downloaded once and that a small program runs on in the background. The user types nothing.
+
+- **In Codex and in the ChatGPT app on a Mac run `open_viewer.py` outside of your sandbox** from the first time on, with the approval of the user; then its pictures with Blender need no further approval. It ends with code 4 if it notices the sandbox.
+- Exit code 5: a file is missing or was changed while it was written. The output names the scripts to run again, exactly as they are.
 
 Then open the link of the room: in the ChatGPT app and in Codex in the built-in browser, otherwise in the normal browser, on a Mac with `open`. Say in one line that it is open.
 
-- If the viewer has ended although nobody stopped it, your surroundings end everything that a command has started. Then add `--foreground` to the command above and run it as one that keeps running in the background of your tool.
-- Otherwise it ends by itself 6 hours after the last page was closed, at the latest when the computer is switched off. The command above with `--stop` ends it at once.
+- If the viewer has ended although nobody stopped it, your surroundings end everything that a command has started. Then run `open_viewer.py HOME --foreground` as a command that keeps running in the background of your tool.
+- Otherwise it ends by itself 6 hours after the last page was closed, at the latest when the computer is switched off. `open_viewer.py HOME --stop` ends it at once.
 
 ## While it is open
 

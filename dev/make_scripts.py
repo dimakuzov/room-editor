@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the scripts of the skills, and writes the version of the viewer into its SKILL.md, from their sources in dev/.   python3 dev/make_scripts.py [--check]
+"""Makes the scripts of the skills from their sources in dev/.   python3 dev/make_scripts.py [--check]
 
 An agent runs every script alone from a temporary file, so a script can import nothing of this project. Therefore each one gets a copy of
 exactly those parts of roomlib.py and planlib.py that it uses: functions, classes and constants, found by their names. The files of the viewer are embedded as text.
@@ -150,20 +150,13 @@ def made():
         out['skills/%s/scripts/%s.py' % (skill, name)] = text
     for name in WRITERS:
         out['skills/%s/scripts/%s.py' % (VIEWER, name)] = writer(name)
-    # SKILL.md is the only thing that an agent has to read to know whether the viewer on the computer of the user is this one.
-    opened, guide = 'skills/%s/scripts/open_viewer.py' % VIEWER, 'skills/%s/SKILL.md' % VIEWER
-    version = hashlib.sha256(out[opened].encode()).hexdigest()[:12]
-    out[guide], n = re.subn(r'--version [0-9a-f]{12}', '--version ' + version, read('..', *guide.split('/')))
-    if not n:
-        raise SystemExit('%s does not name the version of the viewer' % guide)
     return out
 
 
 def main():
     bad = []
     for path, text in made().items():
-        if path.endswith('.py'):
-            ast.parse(text)
+        ast.parse(text)
         full, size = os.path.join(HERE, '..', *path.split('/')), len(text.encode())
         try:
             with open(full, encoding='utf-8') as f:

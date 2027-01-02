@@ -5,7 +5,12 @@ description: Turns a preview frame of a 3D room model into a photorealistic inte
 
 # Photorealistic render of a room
 
-**Works only in ChatGPT and Codex.** It needs built-in image generation. Without such a tool, say so and offer only the prompt text.
+## Requires
+
+- ChatGPT or Codex with their built-in image generation. Nothing is installed.
+- A picture of the model from the wanted viewpoint, see "Input".
+
+Without image generation say so and offer only the prompt text.
 
 This is an illustration, not a measured render: proportions and details can drift. For an exact picture use the Blender render.
 

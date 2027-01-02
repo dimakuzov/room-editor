@@ -48,25 +48,23 @@ class Viewer(unittest.TestCase):
         with open(self.home + '/viewer/state/server.json') as f: self.assertEqual(json.load(f)['port'], self.port)
         os.kill(a['pid'], signal.SIGKILL); time.sleep(.5); old = self.port; self.assertIn('Started', self.run_script('open_viewer')); self.assertNotEqual(self.about()['pid'], a['pid']); self.assertEqual(self.port, old)        # the page that is still open goes on
         self.assertIn('has ended', self.run_script('open_viewer', '--stop')); self.assertFalse(os.path.exists(self.home + '/viewer/state/server.json')); self.assertIn('No viewer', self.run_script('open_viewer', '--stop'))
-    def version(self): return re.search(r'--version ([0-9a-f]{12})', open(os.path.join(SKILLS, 'room-viewer', 'SKILL.md')).read()).group(1)
-    def start(self, *more, code=0):
-        """What SKILL.md says for every time: the program in the folder of the user, without any script of the skill."""
-        r = subprocess.run([sys.executable, self.home + '/viewer/open_viewer.py', self.home, '--version', self.version(), *more], capture_output=True, text=True, cwd='/', timeout=60); self.assertEqual(r.returncode, code, r.stdout + r.stderr); self.assertNotIn('Traceback', r.stderr); return r.stdout
-    def test_used_again(self):
-        self.start(code=2); self.assertIn('write_page.py, write_rooms.py, write_scene.py, write_server.py', self.run_script('open_viewer', '--version', self.version(), code=5))
-        for w in WRITERS: self.run_script(w)
-        t = self.start(); self.assertIn('complete and unchanged', t); self.port = int(re.search(r'VIEWER: http://127\.0\.0\.1:(\d+)/', t).group(1)); pid = self.about()['pid']; self.assertIn('running already', self.start()); self.assertEqual(self.about()['pid'], pid); self.start('--stop'); self.assertIn('Started', self.start())
-        f = self.home + '/viewer/rooms.py'; text = open(f).read(); open(f, 'w').write(text + '#'); t = self.start(code=5); self.assertIn('write_rooms.py', t); self.assertNotIn('write_page.py', t); self.run_script('write_rooms'); self.assertIn('running already', self.start())        # only what is needed
-        me = self.home + '/viewer/open_viewer.py'; text = open(me).read(); open(me, 'w').write(text.replace('PORT = 8767', 'PORT = 8768')); t = self.start(code=5); self.assertIn('ANOTHER VERSION', t); self.assertIn('running already', self.run_script('open_viewer', '--version', self.version())); self.assertEqual(open(me).read(), text)
-        open(me, 'wb').write(text.replace('\n', '\r\n').encode()); self.start(); self.assertEqual(open(me, 'rb').read(), text.encode()); self.assertIn('ANOTHER VERSION', self.run_script('open_viewer', '--version', 'aaaaaaaaaaaa', code=5))
     def test_new_version(self):
-        """A new version of one file: the program of the skill asks for that file only, and replaces the viewer that is running."""
+        """A new version of one file replaces the viewer that is running."""
         self.open(); pid = self.about()['pid']; import make_scripts; from unittest import mock; real = make_scripts.read; new = lambda *p: real(*p) + ('\n// new\n' if p[-1] == 'viewer.js' else '')
         with mock.patch.object(make_scripts, 'read', new): made = make_scripts.made()
-        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True); version = re.search(r'--version ([0-9a-f]{12})', made['skills/room-viewer/SKILL.md']).group(1); self.assertNotEqual(version, self.version())
-        def run(program, *a, code=0): r = subprocess.run([sys.executable, '-B', program, self.home, *a], capture_output=True, text=True); self.assertEqual(r.returncode, code, r.stdout + r.stderr); return r.stdout
-        for n in ('open_viewer', 'write_page'): open('%s/%s.py' % (d, n), 'w').write(made['skills/room-viewer/scripts/%s.py' % n])
-        run(self.home + '/viewer/open_viewer.py', '--version', version, code=5); t = run(d + '/open_viewer.py', '--version', version, code=5); self.assertIn(': write_page.py.', t); run(d + '/write_page.py'); self.assertIn('Started', run(self.home + '/viewer/open_viewer.py', '--version', version)); self.assertNotEqual(self.about()['pid'], pid); self.assertIn(b'// new', self.ask('GET', '/viewer.js', raw=True)[1])
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
+        def run(n, code=0): open(d + '/x.py', 'w').write(made['skills/room-viewer/scripts/%s.py' % n]); r = subprocess.run([sys.executable, '-B', d + '/x.py', self.home], capture_output=True, text=True); self.assertEqual(r.returncode, code, r.stdout + r.stderr); return r.stdout
+        self.assertIn(': write_page.py.', run('open_viewer', 5)); run('write_page'); self.assertIn('Started', run('open_viewer')); self.assertNotEqual(self.about()['pid'], pid); self.assertIn(b'// new', self.ask('GET', '/viewer.js', raw=True)[1])
+    def test_library(self):
+        """Only the npm package, in one version; nothing of it is kept when its checksum is wrong."""
+        import contextlib, importlib.util, io; from unittest import mock; path = os.path.join(SKILLS, 'room-viewer', 'scripts', 'open_viewer.py'); self.assertEqual(set(re.findall(r'https://[\w.-]+', open(path).read())), {'https://registry.npmjs.org'})
+        spec = importlib.util.spec_from_file_location('opened', path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True); asked = []
+        def other(url, **k): asked.append(url); return io.BytesIO(b'something else')
+        def offline(url, **k): raise OSError('no internet')
+        for f, text in ((other, 'wrong checksum'), (offline, 'no internet')):
+            with mock.patch.object(m.urllib.request, 'urlopen', f), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as e: m.libraries(d)
+            self.assertIn(text, str(e.exception)); self.assertEqual(os.listdir(d), [])
+        self.assertEqual(asked, [m.PACKAGE])
     def test_two_homes(self):
         self.open(); first = self.about(), self.port, self.home; self.home = first[2] + ' 2'; self.build('loft', L); shutil.copytree(CACHE + '/libraries', self.home + '/viewer/libraries'); self.assertIn('#loft', self.open()); self.assertNotEqual(self.port, first[1]); self.run_script('open_viewer', '--stop'); self.home, self.port = first[2], first[1]; self.assertEqual(self.about(), first[0])
     def test_changed_on_the_way(self):
@@ -74,7 +72,7 @@ class Viewer(unittest.TestCase):
         for w in WRITERS: self.run_script(w)
         with open(self.home + '/viewer/rooms.py', 'a') as f: f.write('\n')
         t = self.run_script('open_viewer', code=5); self.assertIn('write_rooms.py', t); self.assertNotIn('write_page.py', t); self.run_script('write_rooms'); self.assertIn('complete, version', self.run_script('open_viewer', '--files-only')); self.assertEqual(json.load(open(self.home + '/viewer/viewer.json'))['api'], 1)
-        f = self.home + '/viewer/libraries/three-0.182.0/examples/jsm/controls/OrbitControls.js'; shutil.copytree(self.home + '/viewer/libraries', CACHE + '/libraries', dirs_exist_ok=True); open(f, 'a').write('x'); self.assertIn('downloading 1 files', self.run_script('open_viewer', '--files-only')); self.assertEqual(open(f).read(), open(CACHE + f[len(self.home + '/viewer'):]).read())
+        f = self.home + '/viewer/libraries/three-0.182.0/examples/jsm/controls/OrbitControls.js'; shutil.copytree(self.home + '/viewer/libraries', CACHE + '/libraries', dirs_exist_ok=True); open(f, 'a').write('x'); self.assertIn('npm package three', self.run_script('open_viewer', '--files-only')); self.assertEqual(open(f).read(), open(CACHE + f[len(self.home + '/viewer'):]).read())
     def test_foreground(self):
         for w in WRITERS: self.run_script(w)
         p = subprocess.Popen([sys.executable, '-B', os.path.join(SKILLS, 'room-viewer', 'scripts', 'open_viewer.py'), self.home, '--foreground'], stdout=subprocess.PIPE, text=True)
