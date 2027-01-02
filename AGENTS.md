@@ -1,6 +1,6 @@
 # Instructions for AI assistants
 
-This project makes a clean, editable 3D model of a real room from a phone scan, shows it in a 3D viewer and changes it by words. Read this first, then only the files that your task needs. Answer in the language of the user, in short plain words.
+This project makes a clean, editable 3D model of a real room from a phone scan or a Gaussian splat, shows it in a 3D viewer and changes it by words. Read this first, then only the files that your task needs. Answer in the language of the user, in short plain words.
 
 ## Choose by what the user wants
 
@@ -8,6 +8,7 @@ This project makes a clean, editable 3D model of a real room from a phone scan, 
 |---|---|
 | "Set everything up" | "Setup" in `skills/room-from-glb/SKILL.md`, then ask for the scan |
 | A clean room from a scan file, a plan as PDF, measurements, changes by words | `skills/room-from-glb/SKILL.md` |
+| A polygon model for Blender from a Gaussian splat (3DGS, `.ply`), also of a historic building | `skills/model-from-splat/SKILL.md`, NVIDIA graphics card only. Ask its questions first |
 | To see a model, look around in it, a picture of a view | `skills/room-viewer/SKILL.md` |
 | A photorealistic picture of a view | `skills/room-photoreal/SKILL.md`, ChatGPT and Codex only |
 

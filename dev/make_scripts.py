@@ -2,7 +2,7 @@
 """Makes the scripts of the skills from their sources in dev/.   python3 dev/make_scripts.py [--check]
 
 An agent runs every script alone from a temporary file, so a script can import nothing of this project. Therefore each one gets a copy of
-exactly those parts of roomlib.py and planlib.py that it uses: functions, classes and constants, found by their names. The files of the viewer are embedded as text.
+exactly those parts of roomlib.py, planlib.py and splatlib.py that it uses: functions, classes and constants, found by their names. The files of the viewer are embedded as text.
 Never edit skills/*/scripts/*.py by hand. --check changes nothing and ends with 1 when a script is not up to date.
 """
 import ast
@@ -13,8 +13,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIMIT = 20000           # bytes of a whole script, embedded text included: the agent has to write it out
-GLB, VIEWER = 'room-from-glb', 'room-viewer'
-SCRIPTS = {**{n: GLB for n in ('prepare', 'read_scan', 'draft_room', 'check', 'pictures', 'compare', 'build', 'build_blend', 'texture', 'plan_floor', 'plan_walls', 'plan_list', 'plan_pdf')}, 'open_viewer': VIEWER}
+GLB, VIEWER, SPLAT = 'room-from-glb', 'room-viewer', 'model-from-splat'
+SCRIPTS = {**{n: GLB for n in ('prepare', 'read_scan', 'draft_room', 'check', 'pictures', 'compare', 'build', 'build_blend', 'texture', 'plan_floor', 'plan_walls', 'plan_list', 'plan_pdf')}, 'open_viewer': VIEWER,
+           **{n: SPLAT for n in ('prepare_gpu', 'inspect_splat', 'views', 'frames', 'fuse', 'quality', 'planes', 'build_pieces', 'objects', 'bake', 'blend_scene', 'side_by_side')}}
 WRITERS = {             # script: (the files of the viewer that it writes, what they are)
     'write_page': (('page/index.html', 'page/viewer.js'), 'the page'),
     'write_scene': (('page/scene.js', 'page/model.js'), 'the camera and the model on the page'),
@@ -45,11 +46,11 @@ def imported(node):
     return {a.asname or a.name: 'from %s import %s' % (node.module, a.name + (' as ' + a.asname if a.asname else '')) for a in node.names}
 
 
-LIBRARIES = ('roomlib', 'planlib')
+LIBRARIES = ('roomlib', 'planlib', 'splatlib')
 
 
 def library():
-    """roomlib.py and planlib.py as [(names, what it uses, text)] in their order, and their imports."""
+    """The libraries as [(names, what it uses, text)] in their order, and their imports."""
     parts, imports, every = [], {}, set()
     for name in LIBRARIES:
         text = read(name + '.py')
